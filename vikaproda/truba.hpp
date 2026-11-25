@@ -1,19 +1,28 @@
 #ifndef TRUBA_HPP
 #define TRUBA_HPP
-
+#include <iostream>
+#include <fstream>
 #include <string>
-#include <vector>
 
-struct Truba {
+class Truba {
+private:
+    static int sleduyushchiy_id;
     int unikalny_id;
     std::string naimenovanie;
     double dlina;
     double diametr;
     bool v_remonte;
+public:
+    Truba();
+    int getId() const;
+    void edit();
+    void editRepair(bool value);
+    static void sbrosit_id();
+    friend std::ostream& operator<<(std::ostream& out, const Truba& t);
+    friend std::istream& operator>>(std::istream& in, Truba& t);
+    friend std::ofstream& operator<<(std::ofstream& out, const Truba& t);
+    friend std::ifstream& operator>>(std::ifstream& in, Truba& t);
+    friend bool proverit_trubu_po_nazvaniyu(const Truba& t, const std::string& zapros);
+    friend bool proverit_trubu_po_remontu(const Truba& t, bool status);
 };
-
-void dobavit_trubu(std::vector<Truba>& spisok_trub, int& sleduyushchiy_id);
-void poisk_trub(const std::vector<Truba>& spisok_trub);
-void paketnoe_redaktirovanie_trub(std::vector<Truba>& spisok_trub);
-
 #endif
