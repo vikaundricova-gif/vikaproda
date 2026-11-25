@@ -3,10 +3,13 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 
 class Truba {
 private:
     static int sleduyushchiy_id;
+    static std::unordered_map<int, Truba> spisok_trub;
     int unikalny_id;
     std::string naimenovanie;
     double dlina;
@@ -17,12 +20,17 @@ public:
     int getId() const;
     void edit();
     void editRepair(bool value);
-    static void sbrosit_id();
+    static void dobavit();
+    static void vyvesti_vse();
+    static void redaktirovat();
+    static void udalit();
+    static void poisk();
+    static void paketnoe_redaktirovanie();
+    static void sohranit_dannyye();
+    static void zagruzit_dannyye();
     friend std::ostream& operator<<(std::ostream& out, const Truba& t);
     friend std::istream& operator>>(std::istream& in, Truba& t);
     friend std::ofstream& operator<<(std::ofstream& out, const Truba& t);
     friend std::ifstream& operator>>(std::ifstream& in, Truba& t);
-    friend bool proverit_trubu_po_nazvaniyu(const Truba& t, const std::string& zapros);
-    friend bool proverit_trubu_po_remontu(const Truba& t, bool status);
 };
 #endif
