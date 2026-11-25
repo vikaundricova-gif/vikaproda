@@ -139,15 +139,14 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="stantsiya.cpp" />
     <ClCompile Include="truba.cpp" />
+    <ClCompile Include="ks.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="upravlenie.cpp" />
     <ClCompile Include="zhurnal.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="stantsiya.hpp" />
     <ClInclude Include="truba.hpp" />
+    <ClInclude Include="ks.hpp" />
     <ClInclude Include="zhurnal.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
