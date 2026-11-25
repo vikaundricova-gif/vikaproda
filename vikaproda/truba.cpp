@@ -2,6 +2,7 @@
 #include "utils.hpp"
 #include "zhurnal.hpp"
 #include <algorithm>
+#include <unordered_set>
 using namespace std;
 
 int Truba::sleduyushchiy_id = 1;
