@@ -142,6 +142,7 @@
     <ClCompile Include="stantsiya.cpp" />
     <ClCompile Include="truba.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="upravlenie.cpp" />
     <ClCompile Include="zhurnal.cpp" />
   </ItemGroup>
   <ItemGroup>
