@@ -76,8 +76,10 @@ istream& operator>>(istream& in, KS& ks) {
     return in;
 }
 ofstream& operator<<(ofstream& out, const KS& ks) {
-    return out << ks.unikalny_id << '\n' << ks.naimenovanie << '\n' << ks.vsego_tsekhov << '\n'
-        << ks.rabotayushchikh_tsekhov << '\n' << ks.koeff_effektivnosti << '\n';
+    out << ks.unikalny_id << '\n' << ks.naimenovanie << '\n'
+        << ks.vsego_tsekhov << '\n' << ks.rabotayushchikh_tsekhov << '\n'
+        << ks.koeff_effektivnosti << '\n';
+    return out;
 }
 ifstream& operator>>(ifstream& in, KS& ks) {
     in >> ks.unikalny_id; getline(in >> ws,ks.naimenovanie);
