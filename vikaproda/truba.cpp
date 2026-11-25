@@ -90,7 +90,9 @@ istream& operator>>(istream& in, Truba& t) {
     return in;
 }
 ofstream& operator<<(ofstream& out, const Truba& t) {
-    return out << t.unikalny_id << '\n' << t.naimenovanie << '\n' << t.dlina << '\n' << t.diametr << '\n' << t.v_remonte << '\n';
+    out << t.unikalny_id << '\n' << t.naimenovanie << '\n'
+        << t.dlina << '\n' << t.diametr << '\n' << t.v_remonte << '\n';
+    return out;
 }
 ifstream& operator>>(ifstream& in, Truba& t) {
     in >> t.unikalny_id; getline(in >> ws, t.naimenovanie);
