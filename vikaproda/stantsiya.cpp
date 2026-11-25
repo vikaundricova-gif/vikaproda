@@ -1,122 +1,45 @@
-﻿#include "stantsiya.hpp"
+#include "stantsiya.hpp"
+#include "utils.hpp"
 #include "zhurnal.hpp"
-#include <iostream>
-#include <string>
 #include <algorithm>
-
 using namespace std;
 
-bool eto_tseloe_chislo_s(const string& str) {
-    if (str.empty()) return false;
-    for (size_t i = 0; i < str.length(); i++) {
-        if (str[i] < 48 || str[i] > 57) {
-            return false;
-        }
-    }
-    return true;
+int Stantsiya::sleduyushchiy_id = 1;
+Stantsiya::Stantsiya() : unikalny_id(sleduyushchiy_id++), vsego_tsekhov(0), rabotayushchikh_tsekhov(0), koeff_effektivnosti(0) {}
+int Stantsiya::getId() const { return unikalny_id; }
+void Stantsiya::sbrosit_id() { sleduyushchiy_id = 1; }
+double Stantsiya::protsent_nezadeystvovannykh() const {
+    return vsego_tsekhov > 0 ? (vsego_tsekhov - rabotayushchikh_tsekhov) * 100.0 / vsego_tsekhov : 0.0;
 }
-
-template <typename T>
-T vvod_chiska_s(const string& priglashenie) {
-    string vvod;
-    while (true) {
-        cout << priglashenie;
-        cin >> vvod;
-
-        if (!eto_tseloe_chislo_s(vvod)) {
-            cout << "Ошибка: введено не целое число! Пожалуйста, повторите ввод.\n";
-            continue;
-        }
-
-        if constexpr (is_same_v<T, int>) {
-            return stoi(vvod);
-        }
-        else {
-            return stod(vvod);
-        }
-    }
+void Stantsiya::edit() {
+    cout << "Изменение числа работающих цехов. Сейчас работает: " << rabotayushchikh_tsekhov << '\n';
+    cout << "Введите новое количество (0-" << vsego_tsekhov << "): ";
+    rabotayushchikh_tsekhov = vvod_chisla<int>(0, vsego_tsekhov);
 }
-
-void dobavit_stantsiyu(vector<Stantsiya>& spisok_stantsiy, int& sleduyushchiy_id) {
-    Stantsiya s;
-    s.unikalny_id = sleduyushchiy_id++;
-
-    cout << "Введите название станции: ";
-    cin >> ws;
-    getline(cin, s.naimenovanie);
-
-    s.vsego_tsekhov = vvod_chiska_s<int>("Введите общее количество цехов (> 0): ");
-    while (s.vsego_tsekhov <= 0) {
-        cout << "Количество цехов должно быть больше нуля!\n";
-        s.vsego_tsekhov = vvod_chiska_s<int>("Введите общее количество цехов (> 0): ");
-    }
-
-    s.rabotayushchikh_tsekhov = vvod_chiska_s<int>("Введите количество работающих цехов: ");
-    while (s.rabotayushchikh_tsekhov < 0 || s.rabotayushchikh_tsekhov > s.vsego_tsekhov) {
-        cout << "Ошибка! Число работающих цехов от 0 до " << s.vsego_tsekhov << "!\n";
-        s.rabotayushchikh_tsekhov = vvod_chiska_s<int>("Введите количество работающих цехов: ");
-    }
-
-    s.koeff_effektivnosti = vvod_chiska_s<double>("Введите коэффициент эффективности (>= 0): ");
-    while (s.koeff_effektivnosti < 0) {
-        cout << "Коэффициент не может быть отрицательным!\n";
-        s.koeff_effektivnosti = vvod_chiska_s<double>("Введите коэффициент эффективности: ");
-    }
-
-    spisok_stantsiy.push_back(s);
-    zapisat_v_zhurnal("Добавлена станция ID: " + to_string(s.unikalny_id));
-    cout << "Станция успешно добавлена с ID: " << s.unikalny_id << "\n\n";
+ostream& operator<<(ostream& out, const Stantsiya& s) {
+    out << "ID: " << s.unikalny_id << " | Название: " << s.naimenovanie
+        << " | Всего цехов: " << s.vsego_tsekhov << " | Работающих: " << s.rabotayushchikh_tsekhov
+        << " | Незадействовано (%): " << s.protsent_nezadeystvovannykh()
+        << " | Эффективность: " << s.koeff_effektivnosti;
+    return out;
 }
-
-void poisk_stantsiy(const vector<Stantsiya>& spisok_stantsiy) {
-    if (spisok_stantsiy.empty()) {
-        cout << "Список станций пуст.\n";
-        return;
-    }
-    int vybor = vvod_chiska_s<int>("Фильтр станций:\n1. По названию\n2. По проценту незадействованных цехов\nВыберите вариант: ");
-
-    if (vybor == 1) {
-        string zapros;
-        cout << "Введите строку для поиска: ";
-        cin >> ws;
-        getline(cin, zapros);
-        cout << "Результаты поиска:\n";
-        bool naydeno = false;
-        for (const auto& s : spisok_stantsiy) {
-            if (s.naimenovanie.find(zapros) != string::npos) {
-                double nezadeystvovano_protsent = 0.0;
-                if (s.vsego_tsekhov > 0) {
-                    nezadeystvovano_protsent = (double)(s.vsego_tsekhov - s.rabotayushchikh_tsekhov) / s.vsego_tsekhov * 100.0;
-                }
-                cout << "ID: " << s.unikalny_id << " | Название: " << s.naimenovanie
-                    << " | Всего цехов: " << s.vsego_tsekhov << " | Работающих: " << s.rabotayushchikh_tsekhov
-                    << " | Незадействовано: " << nezadeystvovano_protsent << "%\n";
-                naydeno = true;
-            }
-        }
-        if (!naydeno) cout << "Ничего не найдено.\n";
-        zapisat_v_zhurnal("Поиск станций по названию");
-    }
-    else if (vybor == 2) {
-        double tselevoy_protsent = vvod_chiska_s<double>("Введите минимальный процент незадействованных цехов (0 - 100): ");
-        cout << "Результаты поиска:\n";
-        bool naydeno = false;
-        for (const auto& s : spisok_stantsiy) {
-            double nezadeystvovano_protsent = 0.0;
-            if (s.vsego_tsekhov > 0) {
-                nezadeystvovano_protsent = (double)(s.vsego_tsekhov - s.rabotayushchikh_tsekhov) / s.vsego_tsekhov * 100.0;
-            }
-            if (nezadeystvovano_protsent >= tselevoy_protsent) {
-                cout << "ID: " << s.unikalny_id << " | Название: " << s.naimenovanie
-                    << " | Всего цехов: " << s.vsego_tsekhov << " | Работающих: " << s.rabotayushchikh_tsekhov
-                    << " | Незадействовано: " << nezadeystvovano_protsent << "%\n";
-                naydeno = true;
-            }
-        }
-        if (!naydeno) cout << "Ничего не найдено.\n";
-        zapisat_v_zhurnal("Поиск станций по проценту незадействованных цехов");
-    }
-    else {
-        cout << "Неверный выбор.\n";
-    }
+istream& operator>>(istream& in, Stantsiya& s) {
+    cout << "Введите название станции: "; getline(in >> ws, s.naimenovanie);
+    cout << "Введите общее количество цехов (> 0): "; s.vsego_tsekhov = vvod_chisla<int>(1, 1000000);
+    cout << "Введите количество работающих цехов: "; s.rabotayushchikh_tsekhov = vvod_chisla<int>(0, s.vsego_tsekhov);
+    cout << "Введите коэффициент эффективности (>= 0): "; s.koeff_effektivnosti = vvod_chisla<double>(0.0, 1e12);
+    return in;
 }
+ofstream& operator<<(ofstream& out, const Stantsiya& s) {
+    out << s.unikalny_id << '\n' << s.naimenovanie << '\n' << s.vsego_tsekhov << '\n'
+        << s.rabotayushchikh_tsekhov << '\n' << s.koeff_effektivnosti << '\n';
+    return out;
+}
+ifstream& operator>>(ifstream& in, Stantsiya& s) {
+    in >> s.unikalny_id; getline(in >> ws, s.naimenovanie);
+    in >> s.vsego_tsekhov >> s.rabotayushchikh_tsekhov >> s.koeff_effektivnosti;
+    if (in) Stantsiya::sleduyushchiy_id = max(Stantsiya::sleduyushchiy_id, s.unikalny_id + 1);
+    return in;
+}
+bool proverit_stantsiyu_po_nazvaniyu(const Stantsiya& s, const string& zapros) { return s.naimenovanie.find(zapros) != string::npos; }
+bool proverit_stantsiyu_po_protsentu(const Stantsiya& s, double protsent) { return s.protsent_nezadeystvovannykh() >= protsent; }
