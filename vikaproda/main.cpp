@@ -4,6 +4,7 @@
 #include "truba.hpp"
 #include "ks.hpp"
 #include "utils.hpp"
+#include "zhurnal.hpp"
 using namespace std;
 
 void menyu() {
@@ -28,6 +29,10 @@ void menyu() {
 int main() {
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
+
+    inicializirovat_zhurnal();
+    zapisat_v_zhurnal("Запуск программы");
+
     int vybor;
     do {
         menyu();
@@ -47,7 +52,10 @@ int main() {
         case 12: Truba::zagruzit_dannyye(); break;
         case 13: KS::sohranit_dannyye(); break;
         case 14: KS::zagruzit_dannyye(); break;
-        case 0: cout << "Выход.\n"; break;
+        case 0:
+            cout << "Выход.\n";
+            zapisat_v_zhurnal("Завершение программы");
+            break;
         }
     } while (vybor != 0);
     return 0;
