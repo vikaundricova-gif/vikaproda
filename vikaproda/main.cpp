@@ -11,8 +11,7 @@
 #include "zhurnal.hpp"
 using namespace std;
 
-// Потоковый буфер: передаёт ввод из консоли программе
-// и одновременно сохраняет все введённые символы в файл.
+// Передаёт ввод программе и одновременно записывает его в файл истории.
 class TeeInputBuffer : public streambuf {
 private:
     streambuf* istochnik;
@@ -64,8 +63,8 @@ void menyu() {
          << "Выберите пункт: ";
 }
 
-// В режиме replay пункт 0 завершает только повтор истории,
-// после чего пользователь может продолжить работу с меню.
+// При повторе пункт 0 заканчивает воспроизведение истории,
+// но не закрывает программу.
 void vypolnit_menyu(bool rezhim_povtora) {
     while (true) {
         menyu();
@@ -98,6 +97,30 @@ void vypolnit_menyu(bool rezhim_povtora) {
     }
 }
 
+// Убираем из конца истории пункт «0. Выход».
+// Он нужен для завершения текущего запуска, но не должен
+// прерывать воспроизведение всех действий в следующий раз.
+string ubrat_konechnyy_vyhod(string istoriya) {
+    while (!istoriya.empty() &&
+           (istoriya.back() == '\n' || istoriya.back() == '\r')) {
+        istoriya.pop_back();
+    }
+
+    size_t nachalo_posledney_stroki = istoriya.find_last_of("\r\n");
+    if (nachalo_posledney_stroki == string::npos) {
+        if (istoriya == "0") {
+            istoriya.clear();
+        }
+    } else if (istoriya.substr(nachalo_posledney_stroki + 1) == "0") {
+        istoriya.erase(nachalo_posledney_stroki + 1);
+    }
+
+    if (!istoriya.empty() && istoriya.back() != '\n') {
+        istoriya += '\n';
+    }
+    return istoriya;
+}
+
 int main(int argc, char* argv[]) {
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
@@ -108,23 +131,31 @@ int main(int argc, char* argv[]) {
     const string imya_fayla_istorii = "replay.txt";
     const bool nuzhen_povtor = (argc > 1 && string(argv[1]) == "replay");
 
-    // Сначала читаем предыдущую историю, если запуск выполнен с аргументом replay.
+    // Загружаем всю историю, накопленную за предыдущие запуски.
     string sohranennaya_istoriya;
-    if (nuzhen_povtor) {
+    {
         ifstream vhodnaya_istoriya(imya_fayla_istorii, ios::binary);
         if (vhodnaya_istoriya) {
             ostringstream soderzhimoe;
             soderzhimoe << vhodnaya_istoriya.rdbuf();
             sohranennaya_istoriya = soderzhimoe.str();
-        } else {
-            cout << "Файл истории пока не найден. Сначала выполните действия без аргумента replay.\n";
         }
     }
 
-    // Новый ввод пользователя будет записываться как история следующего запуска.
-    ofstream fayl_istorii(imya_fayla_istorii, ios::binary | ios::trunc);
+    // Удаляем только последний пункт выхода, сохраняя все прежние действия.
+    sohranennaya_istoriya = ubrat_konechnyy_vyhod(sohranennaya_istoriya);
+
+    // Перезаписываем файл без последнего выхода, затем будем дописывать новые действия.
+    {
+        ofstream obnovlennaya_istoriya(imya_fayla_istorii, ios::binary | ios::trunc);
+        if (obnovlennaya_istoriya) {
+            obnovlennaya_istoriya << sohranennaya_istoriya;
+        }
+    }
+
+    ofstream fayl_istorii(imya_fayla_istorii, ios::binary | ios::app);
     if (!fayl_istorii) {
-        cerr << "Не удалось создать файл истории replay.txt.\n";
+        cerr << "Не удалось открыть файл истории replay.txt.\n";
         vypolnit_menyu(false);
         return 0;
     }
@@ -133,23 +164,25 @@ int main(int argc, char* argv[]) {
     TeeInputBuffer zapis_vvoda(realnyy_vvod, fayl_istorii);
 
     if (nuzhen_povtor && !sohranennaya_istoriya.empty()) {
-        // Добавляем завершающий пункт меню на случай, если программа была закрыта аварийно.
-        if (sohranennaya_istoriya.back() != '\n') {
-            sohranennaya_istoriya += '\n';
-        }
-        sohranennaya_istoriya += "0\n";
+        // Добавляем временный пункт выхода, чтобы повтор закончился,
+        // даже если предыдущий запуск был закрыт аварийно.
+        string tekst_dlya_povtora = sohranennaya_istoriya + "0\n";
+        istringstream vvod_istorii(tekst_dlya_povtora);
 
-        istringstream vvod_istorii(sohranennaya_istoriya);
         cin.rdbuf(vvod_istorii.rdbuf());
         cin.clear();
 
         cout << "\n=== Повтор сохранённых действий ===\n";
         vypolnit_menyu(true);
 
-        // Возвращаем ввод с клавиатуры. После повтора можно работать дальше.
+        // Возвращаем ввод с клавиатуры и продолжаем обычную работу.
         cin.rdbuf(&zapis_vvoda);
         cin.clear();
         cout << "\n=== Повтор завершён. Можно продолжать работу. ===\n";
+    } else if (nuzhen_povtor) {
+        cout << "История пока пуста. Сначала запустите программу без аргумента replay и выполните действия.\n";
+        cin.rdbuf(&zapis_vvoda);
+        cin.clear();
     } else {
         cin.rdbuf(&zapis_vvoda);
         cin.clear();
