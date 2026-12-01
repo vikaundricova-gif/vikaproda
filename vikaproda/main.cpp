@@ -43,6 +43,36 @@ public:
         : istochnik(source), istoriya(file) {}
 };
 
+// Во время replay показывает в консоли значения, прочитанные из файла истории.
+class EchoInputBuffer : public streambuf {
+private:
+    streambuf* istochnik;
+
+protected:
+    int_type underflow() override {
+        return istochnik->sgetc();
+    }
+
+    int_type uflow() override {
+        int_type simvol = istochnik->sbumpc();
+        if (!traits_type::eq_int_type(simvol, traits_type::eof())) {
+            cout.put(traits_type::to_char_type(simvol));
+            cout.flush();
+        }
+        return simvol;
+    }
+
+    streamsize xsgetn(char* buffer, streamsize kolichestvo) override {
+        streamsize prochitano = istochnik->sgetn(buffer, kolichestvo);
+        cout.write(buffer, prochitano);
+        cout.flush();
+        return prochitano;
+    }
+
+public:
+    explicit EchoInputBuffer(streambuf* source) : istochnik(source) {}
+};
+
 void menyu() {
     cout << "\nМЕНЮ:\n"
          << "1. Добавить трубу\n"
@@ -169,7 +199,8 @@ int main(int argc, char* argv[]) {
         string tekst_dlya_povtora = sohranennaya_istoriya + "0\n";
         istringstream vvod_istorii(tekst_dlya_povtora);
 
-        cin.rdbuf(vvod_istorii.rdbuf());
+        EchoInputBuffer pokaz_vvoda(vvod_istorii.rdbuf());
+        cin.rdbuf(&pokaz_vvoda);
         cin.clear();
 
         cout << "\n=== Повтор сохранённых действий ===\n";
