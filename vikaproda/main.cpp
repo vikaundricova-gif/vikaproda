@@ -153,6 +153,35 @@ void menyu() {
          << "Выберите пункт: ";
 }
 
+
+void vypolnit_menyu(bool rezhim_povtora) {
+    while (true) {
+        menyu();
+        int vybor = vvod_chisla<int>(0, 14);
+
+        switch (vybor) {
+        case 1: Truba::dobavit(); break;
+        case 2: KS::dobavit(); break;
+        case 3: Truba::vyvesti_vse(); KS::vyvesti_vse(); break;
+        case 4: Truba::redaktirovat(); break;
+        case 5: KS::redaktirovat(); break;
+        case 6: Truba::poisk(); break;
+        case 7: KS::poisk(); break;
+        case 8: Truba::paketnoe_redaktirovanie(); break;
+        case 9: Truba::udalit(); break;
+        case 10: KS::udalit(); break;
+        case 11: Truba::sohranit_dannyye(); break;
+        case 12: Truba::zagruzit_dannyye(); break;
+        case 13: KS::sohranit_dannyye(); break;
+        case 14: KS::zagruzit_dannyye(); break;
+        case 0:
+            cout << "Выход.\n";
+            zapisat_v_zhurnal("Завершение программы");
+            return;
+        }
+    }
+}
+
 int main(int argc, char* argv[]) {
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
