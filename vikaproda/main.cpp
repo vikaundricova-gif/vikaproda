@@ -12,6 +12,7 @@
 #include "ks.hpp"
 #include "utils.hpp"
 #include "zhurnal.hpp"
+#include "gazotransportnaya_set.hpp"
 using namespace std;
 namespace fs = std::filesystem;
 
@@ -149,15 +150,17 @@ void menyu() {
          << "12. Загрузить трубы\n"
          << "13. Сохранить КС\n"
          << "14. Загрузить КС\n"
+         << "15. Соединить КС трубой\n"
+         << "16. Топологическая сортировка сети\n"
          << "0. Выход\n"
          << "Выберите пункт: ";
 }
 
 
-void vypolnit_menyu(bool rezhim_povtora) {
+void vypolnit_menyu(bool rezhim_povtora, GazotransportnayaSet& setka) {
     while (true) {
         menyu();
-        int vybor = vvod_chisla<int>(0, 14);
+        int vybor = vvod_chisla<int>(0, 16);
 
         switch (vybor) {
         case 1: Truba::dobavit(); break;
@@ -174,6 +177,8 @@ void vypolnit_menyu(bool rezhim_povtora) {
         case 12: Truba::zagruzit_dannyye(); break;
         case 13: KS::sohranit_dannyye(); break;
         case 14: KS::zagruzit_dannyye(); break;
+        case 15: setka.soedinit_ks(); break;
+        case 16: setka.topologicheskaya_sortirovka(); break;
         case 0:
             cout << "Выход.\n";
             zapisat_v_zhurnal("Завершение программы");
@@ -194,11 +199,13 @@ int main(int argc, char* argv[]) {
         vybrat_i_pokazat_zhurnal();
     }
 
+    GazotransportnayaSet setka;
+
     // Продолжаем сохранять введённые команды в отдельный файл replay.txt.
     ofstream fayl_istorii("replay.txt", ios::out | ios::app);
     if (!fayl_istorii) {
         cerr << "Не удалось открыть файл истории replay.txt.\n";
-        vypolnit_menyu(false);
+        vypolnit_menyu(false, setka);
         return 0;
     }
 
@@ -207,7 +214,7 @@ int main(int argc, char* argv[]) {
     cin.rdbuf(&zapis_vvoda);
     cin.clear();
 
-    vypolnit_menyu(false);
+    vypolnit_menyu(false, setka);
 
     cin.rdbuf(realnyy_vvod);
     return 0;

@@ -147,11 +147,13 @@
     <ClCompile Include="ks.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="zhurnal.cpp" />
+    <ClCompile Include="gazotransportnaya_set.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="truba.hpp" />
     <ClInclude Include="ks.hpp" />
     <ClInclude Include="zhurnal.hpp" />
+    <ClInclude Include="gazotransportnaya_set.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

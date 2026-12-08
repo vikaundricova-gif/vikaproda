@@ -5,6 +5,8 @@
 #include <string>
 #include <unordered_map>
 
+class GazotransportnayaSet;
+
 class KS {
 private:
     static int sleduyushchiy_id;
@@ -30,5 +32,6 @@ public:
     friend std::istream& operator>>(std::istream& in, KS& ks);
     friend std::ofstream& operator<<(std::ofstream& out, const KS& ks);
     friend std::ifstream& operator>>(std::ifstream& in, KS& ks);
+    friend class GazotransportnayaSet;
 };
 #endif
