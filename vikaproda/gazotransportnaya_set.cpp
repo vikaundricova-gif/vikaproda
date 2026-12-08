@@ -2,12 +2,12 @@
 #include "truba.hpp"
 #include "ks.hpp"
 #include "utils.hpp"
+#include "zhurnal.hpp"
 
 #include <iostream>
 #include <map>
 #include <queue>
 #include <set>
-#include <tuple>
 #include <vector>
 
 using namespace std;
@@ -22,14 +22,11 @@ bool GazotransportnayaSet::est_put(int nachalo, int konec) const {
         int tekushchaya = ochered.front();
         ochered.pop();
 
-        for (const auto& svyaz : soedineniya) {
-            int vhod = get<0>(svyaz);
-            int vyhod = get<1>(svyaz);
-
-            if (vhod == tekushchaya) {
-                if (vyhod == konec) return true;
-                if (poseshcheno.insert(vyhod).second) {
-                    ochered.push(vyhod);
+        for (const auto& svyaz : svyazi) {
+            if (svyaz.ks_vhod == tekushchaya) {
+                if (svyaz.ks_vyhod == konec) return true;
+                if (poseshcheno.insert(svyaz.ks_vyhod).second) {
+                    ochered.push(svyaz.ks_vyhod);
                 }
             }
         }
@@ -51,14 +48,12 @@ void GazotransportnayaSet::soedinit_ks() {
     if (KS::spisok_ks.find(vhod) == KS::spisok_ks.end() ||
         KS::spisok_ks.find(vyhod) == KS::spisok_ks.end()) {
         cout << "Указанная КС не найдена.\n";
+        zapisat_v_zhurnal("Не удалось соединить КС: станция не найдена");
         return;
     }
-    if (vhod == vyhod) {
-        cout << "Нельзя соединить КС саму с собой.\n";
-        return;
-    }
-    if (est_put(vyhod, vhod)) {
+    if (vhod == vyhod || est_put(vyhod, vhod)) {
         cout << "Соединение создаст цикл. Операция отменена.\n";
+        zapisat_v_zhurnal("Отменено соединение КС из-за образования цикла");
         return;
     }
 
@@ -75,32 +70,39 @@ void GazotransportnayaSet::soedinit_ks() {
 
     for (auto& [nomer, truba] : Truba::spisok_trub) {
         bool zanyata = false;
-        for (const auto& svyaz : soedineniya) {
-            if (get<2>(svyaz) == nomer) {
+        for (const auto& svyaz : svyazi) {
+            if (svyaz.truba_id == nomer) {
                 zanyata = true;
                 break;
             }
         }
 
         if (!zanyata && !truba.v_remonte && truba.diametr == diametr) {
-            soedineniya.emplace_back(vhod, vyhod, nomer);
+            svyazi.push_back({ vhod, vyhod, nomer });
             cout << "КС соединены трубой ID " << nomer << ".\n";
+            zapisat_v_zhurnal("КС " + to_string(vhod) + " и " +
+                to_string(vyhod) + " соединены трубой ID " + to_string(nomer));
             return;
         }
     }
 
-    // Если свободной трубы нужного диаметра нет, создаём новую.
     Truba novaya_truba;
-    novaya_truba.naimenovanie = "Труба газотранспортной сети";
-    novaya_truba.dlina = 1.0;
+    cout << "Свободной трубы нужного диаметра нет. Создание новой трубы.\n";
+    cout << "Введите название трубы: ";
+    getline(cin >> ws, novaya_truba.naimenovanie);
+    cout << "Введите длину трубы (> 0 км): ";
+    novaya_truba.dlina = vvod_chisla<double>(0.000001, 1e12);
     novaya_truba.diametr = diametr;
     novaya_truba.v_remonte = false;
+
     int nomer_truby = novaya_truba.getId();
     Truba::spisok_trub.emplace(nomer_truby, novaya_truba);
-    soedineniya.emplace_back(vhod, vyhod, nomer_truby);
+    svyazi.push_back({ vhod, vyhod, nomer_truby });
 
     cout << "Создана и подключена новая труба ID " << nomer_truby
          << " диаметром " << diametr << " мм.\n";
+    zapisat_v_zhurnal("Создана труба ID " + to_string(nomer_truby) +
+        " и соединены КС " + to_string(vhod) + " и " + to_string(vyhod));
 }
 
 void GazotransportnayaSet::topologicheskaya_sortirovka() const {
@@ -113,28 +115,26 @@ void GazotransportnayaSet::topologicheskaya_sortirovka() const {
     for (const auto& [nomer, stanciya] : KS::spisok_ks) {
         stepen_vhoda[nomer] = 0;
     }
-    for (const auto& svyaz : soedineniya) {
-        ++stepen_vhoda[get<1>(svyaz)];
+    for (const auto& svyaz : svyazi) {
+        ++stepen_vhoda[svyaz.ks_vyhod];
     }
 
-    // Множество обеспечивает стабильный порядок КС с одинаковой степенью входа.
-    set<int> ochered;
+    queue<int> ochered;
     for (const auto& [nomer, stepen] : stepen_vhoda) {
-        if (stepen == 0) ochered.insert(nomer);
+        if (stepen == 0) ochered.push(nomer);
     }
 
     vector<int> poryadok;
     while (!ochered.empty()) {
-        int tekushchaya = *ochered.begin();
-        ochered.erase(ochered.begin());
+        int tekushchaya = ochered.front();
+        ochered.pop();
         poryadok.push_back(tekushchaya);
 
-        for (const auto& svyaz : soedineniya) {
-            if (get<0>(svyaz) == tekushchaya) {
-                int sleduyushchaya = get<1>(svyaz);
-                --stepen_vhoda[sleduyushchaya];
-                if (stepen_vhoda[sleduyushchaya] == 0) {
-                    ochered.insert(sleduyushchaya);
+        for (const auto& svyaz : svyazi) {
+            if (svyaz.ks_vhod == tekushchaya) {
+                --stepen_vhoda[svyaz.ks_vyhod];
+                if (stepen_vhoda[svyaz.ks_vyhod] == 0) {
+                    ochered.push(svyaz.ks_vyhod);
                 }
             }
         }
@@ -142,10 +142,12 @@ void GazotransportnayaSet::topologicheskaya_sortirovka() const {
 
     if (poryadok.size() != KS::spisok_ks.size()) {
         cout << "Топологическая сортировка невозможна: в графе есть цикл.\n";
+        zapisat_v_zhurnal("Топологическая сортировка: обнаружен цикл");
         return;
     }
 
     cout << "Топологический порядок КС: ";
     for (int nomer : poryadok) cout << nomer << " ";
     cout << '\n';
+    zapisat_v_zhurnal("Выполнена топологическая сортировка газотранспортной сети");
 }

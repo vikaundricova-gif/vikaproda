@@ -1,13 +1,17 @@
 #ifndef GAZOTRANSPORTNAYA_SET_HPP
 #define GAZOTRANSPORTNAYA_SET_HPP
 
-#include <tuple>
 #include <vector>
+
+struct Svyaz {
+    int ks_vhod;
+    int ks_vyhod;
+    int truba_id;
+};
 
 class GazotransportnayaSet {
 private:
-    // В каждой связи хранятся ID входной КС, выходной КС и трубы.
-    std::vector<std::tuple<int, int, int>> soedineniya;
+    std::vector<Svyaz> svyazi;
 
     bool est_put(int nachalo, int konec) const;
 
