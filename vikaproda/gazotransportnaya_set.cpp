@@ -24,6 +24,11 @@ bool GazotransportnayaSet::est_put(int nachalo, int konec) const {
         ochered.pop();
 
         for (const auto& svyaz : svyazi) {
+            if (KS::spisok_ks.find(svyaz.ks_vhod) == KS::spisok_ks.end() ||
+                KS::spisok_ks.find(svyaz.ks_vyhod) == KS::spisok_ks.end() ||
+                Truba::spisok_trub.find(svyaz.nomer_truby) == Truba::spisok_trub.end()) {
+                continue;
+            }
             if (svyaz.ks_vhod == tekushchaya) {
                 if (svyaz.ks_vyhod == konec) return true;
                 if (poseshcheno.insert(svyaz.ks_vyhod).second) {
@@ -119,7 +124,11 @@ void GazotransportnayaSet::topologicheskaya_sortirovka() const {
         stepen_vhoda[nomer] = 0;
     }
     for (const auto& svyaz : svyazi) {
-        ++stepen_vhoda[svyaz.ks_vyhod];
+        if (KS::spisok_ks.find(svyaz.ks_vhod) != KS::spisok_ks.end() &&
+            KS::spisok_ks.find(svyaz.ks_vyhod) != KS::spisok_ks.end() &&
+            Truba::spisok_trub.find(svyaz.nomer_truby) != Truba::spisok_trub.end()) {
+            ++stepen_vhoda[svyaz.ks_vyhod];
+        }
     }
 
     queue<int> ochered;
@@ -134,6 +143,11 @@ void GazotransportnayaSet::topologicheskaya_sortirovka() const {
         poryadok.push_back(tekushchaya);
 
         for (const auto& svyaz : svyazi) {
+            if (KS::spisok_ks.find(svyaz.ks_vhod) == KS::spisok_ks.end() ||
+                KS::spisok_ks.find(svyaz.ks_vyhod) == KS::spisok_ks.end() ||
+                Truba::spisok_trub.find(svyaz.nomer_truby) == Truba::spisok_trub.end()) {
+                continue;
+            }
             if (svyaz.ks_vhod == tekushchaya) {
                 --stepen_vhoda[svyaz.ks_vyhod];
                 if (stepen_vhoda[svyaz.ks_vyhod] == 0) {
