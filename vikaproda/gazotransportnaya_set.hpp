@@ -6,7 +6,7 @@
 struct Svyaz {
     int ks_vhod;
     int ks_vyhod;
-    int truba_id;
+    int nomer_truby;
 };
 
 class GazotransportnayaSet {

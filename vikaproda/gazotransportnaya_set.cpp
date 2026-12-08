@@ -8,6 +8,7 @@
 #include <map>
 #include <queue>
 #include <set>
+#include <string>
 #include <vector>
 
 using namespace std;
@@ -37,6 +38,7 @@ bool GazotransportnayaSet::est_put(int nachalo, int konec) const {
 void GazotransportnayaSet::soedinit_ks() {
     if (KS::spisok_ks.size() < 2) {
         cout << "Для соединения необходимо добавить минимум две КС.\n";
+        zapisat_v_zhurnal("Соединение КС невозможно: недостаточно станций");
         return;
     }
 
@@ -71,7 +73,7 @@ void GazotransportnayaSet::soedinit_ks() {
     for (auto& [nomer, truba] : Truba::spisok_trub) {
         bool zanyata = false;
         for (const auto& svyaz : svyazi) {
-            if (svyaz.truba_id == nomer) {
+            if (svyaz.nomer_truby == nomer) {
                 zanyata = true;
                 break;
             }
@@ -108,6 +110,7 @@ void GazotransportnayaSet::soedinit_ks() {
 void GazotransportnayaSet::topologicheskaya_sortirovka() const {
     if (KS::spisok_ks.empty()) {
         cout << "Нет КС для сортировки.\n";
+        zapisat_v_zhurnal("Топологическая сортировка невозможна: нет станций");
         return;
     }
 
