@@ -87,7 +87,7 @@ void GazotransportnayaSet::soedinit_ks() {
             }
         }
 
-        if (!zanyata && !truba.v_remonte && truba.diametr == diametr) {
+        if (!zanyata && truba.diametr == diametr) {
             svyazi.push_back({ vhod, vyhod, nomer });
             cout << "КС соединены трубой ID " << nomer << ".\n";
             zapisat_v_zhurnal("КС " + to_string(vhod) + " и " +
