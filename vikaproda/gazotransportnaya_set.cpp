@@ -5,6 +5,9 @@
 #include "zhurnal.hpp"
 
 #include <iostream>
+#include <fstream>
+#include <unordered_map>
+#include <unordered_set>
 #include <map>
 #include <queue>
 #include <set>
@@ -72,7 +75,7 @@ void GazotransportnayaSet::soedinit_ks() {
             diametr == 1000 || diametr == 1400) {
             break;
         }
-        cout << "Допустимы только диаметры 500, 700, 1000 и 1400 мм: ";
+        cout << "Введите только 500, 700, 1000 или 1400: ";
     }
 
     for (auto& [nomer, truba] : Truba::spisok_trub) {
@@ -167,4 +170,140 @@ void GazotransportnayaSet::topologicheskaya_sortirovka() const {
     for (int nomer : poryadok) cout << nomer << " ";
     cout << '\n';
     zapisat_v_zhurnal("Выполнена топологическая сортировка газотранспортной сети");
+}
+
+
+void GazotransportnayaSet::sohranit_set() const {
+    string imya_fayla;
+    cout << "Имя файла для сохранения сети: ";
+    getline(cin >> ws, imya_fayla);
+
+    ofstream fayl(imya_fayla);
+    if (!fayl) {
+        cout << "Не удалось открыть файл.\n";
+        zapisat_v_zhurnal("Ошибка сохранения газотранспортной сети");
+        return;
+    }
+
+    fayl << Truba::spisok_trub.size() << '\n';
+    for (const auto& [nomer, truba] : Truba::spisok_trub) {
+        fayl << truba.unikalny_id << '\n'
+             << truba.naimenovanie << '\n'
+             << truba.dlina << '\n'
+             << truba.diametr << '\n'
+             << truba.v_remonte << '\n';
+    }
+
+    fayl << KS::spisok_ks.size() << '\n';
+    for (const auto& [nomer, stanciya] : KS::spisok_ks) {
+        fayl << stanciya.unikalny_id << '\n'
+             << stanciya.naimenovanie << '\n'
+             << stanciya.vsego_tsekhov << '\n'
+             << stanciya.rabotayushchikh_tsekhov << '\n'
+             << stanciya.koeff_effektivnosti << '\n';
+    }
+
+    fayl << svyazi.size() << '\n';
+    for (const auto& svyaz : svyazi) {
+        fayl << svyaz.ks_vhod << ' ' << svyaz.ks_vyhod << ' '
+             << svyaz.nomer_truby << '\n';
+    }
+
+    if (!fayl) {
+        cout << "Ошибка записи данных.\n";
+        zapisat_v_zhurnal("Ошибка записи газотранспортной сети в файл");
+        return;
+    }
+
+    cout << "Трубы, КС и связи сохранены.\n";
+    zapisat_v_zhurnal("Газотранспортная сеть сохранена в файл " + imya_fayla);
+}
+
+void GazotransportnayaSet::zagruzit_set() {
+    string imya_fayla;
+    cout << "Имя файла для загрузки сети: ";
+    getline(cin >> ws, imya_fayla);
+
+    ifstream fayl(imya_fayla);
+    if (!fayl) {
+        cout << "Не удалось открыть файл.\n";
+        zapisat_v_zhurnal("Ошибка загрузки газотранспортной сети");
+        return;
+    }
+
+    unordered_map<int, Truba> novye_truby;
+    unordered_map<int, KS> novye_ks;
+    vector<Svyaz> novye_svyazi;
+    size_t kolichestvo = 0;
+    int maksimalnyy_id_truby = 0;
+    int maksimalnyy_id_ks = 0;
+
+    if (!(fayl >> kolichestvo) || kolichestvo > 100000) {
+        cout << "Неверный формат файла.\n";
+        return;
+    }
+
+    for (size_t i = 0; i < kolichestvo; ++i) {
+        Truba truba;
+        if (!(fayl >> truba.unikalny_id)) return;
+        getline(fayl >> ws, truba.naimenovanie);
+        if (!(fayl >> truba.dlina >> truba.diametr >> truba.v_remonte) ||
+            truba.unikalny_id <= 0 || truba.dlina <= 0 || truba.diametr <= 0 ||
+            !novye_truby.emplace(truba.unikalny_id, truba).second) {
+            cout << "Ошибка данных трубы в файле.\n";
+            return;
+        }
+        maksimalnyy_id_truby = max(maksimalnyy_id_truby, truba.unikalny_id);
+    }
+
+    if (!(fayl >> kolichestvo) || kolichestvo > 100000) {
+        cout << "Неверный формат файла.\n";
+        return;
+    }
+
+    for (size_t i = 0; i < kolichestvo; ++i) {
+        KS stanciya;
+        if (!(fayl >> stanciya.unikalny_id)) return;
+        getline(fayl >> ws, stanciya.naimenovanie);
+        if (!(fayl >> stanciya.vsego_tsekhov >>
+              stanciya.rabotayushchikh_tsekhov >> stanciya.koeff_effektivnosti) ||
+            stanciya.unikalny_id <= 0 || stanciya.vsego_tsekhov <= 0 ||
+            stanciya.rabotayushchikh_tsekhov < 0 ||
+            stanciya.rabotayushchikh_tsekhov > stanciya.vsego_tsekhov ||
+            stanciya.koeff_effektivnosti < 0 ||
+            !novye_ks.emplace(stanciya.unikalny_id, stanciya).second) {
+            cout << "Ошибка данных КС в файле.\n";
+            return;
+        }
+        maksimalnyy_id_ks = max(maksimalnyy_id_ks, stanciya.unikalny_id);
+    }
+
+    if (!(fayl >> kolichestvo) || kolichestvo > 100000) {
+        cout << "Неверный формат связей.\n";
+        return;
+    }
+
+    unordered_set<int> zanyatye_truby;
+    for (size_t i = 0; i < kolichestvo; ++i) {
+        Svyaz svyaz;
+        if (!(fayl >> svyaz.ks_vhod >> svyaz.ks_vyhod >> svyaz.nomer_truby) ||
+            novye_ks.find(svyaz.ks_vhod) == novye_ks.end() ||
+            novye_ks.find(svyaz.ks_vyhod) == novye_ks.end() ||
+            novye_truby.find(svyaz.nomer_truby) == novye_truby.end() ||
+            svyaz.ks_vhod == svyaz.ks_vyhod ||
+            !zanyatye_truby.insert(svyaz.nomer_truby).second) {
+            cout << "Обнаружена некорректная связь в файле. Загрузка отменена.\n";
+            return;
+        }
+        novye_svyazi.push_back(svyaz);
+    }
+
+    Truba::spisok_trub.swap(novye_truby);
+    KS::spisok_ks.swap(novye_ks);
+    svyazi.swap(novye_svyazi);
+    Truba::sleduyushchiy_id = maksimalnyy_id_truby + 1;
+    KS::sleduyushchiy_id = maksimalnyy_id_ks + 1;
+
+    cout << "Трубы, КС и связи загружены.\n";
+    zapisat_v_zhurnal("Газотранспортная сеть загружена из файла " + imya_fayla);
 }

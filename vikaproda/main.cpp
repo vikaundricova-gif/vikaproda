@@ -160,7 +160,7 @@ void menyu() {
 void vypolnit_menyu(bool rezhim_povtora, GazotransportnayaSet& setka) {
     while (true) {
         menyu();
-        int vybor = vvod_chisla<int>(0, 16);
+        int vybor = vvod_chisla<int>(0, 18);
 
         switch (vybor) {
         case 1: Truba::dobavit(); break;
@@ -179,6 +179,8 @@ void vypolnit_menyu(bool rezhim_povtora, GazotransportnayaSet& setka) {
         case 14: KS::zagruzit_dannyye(); break;
         case 15: setka.soedinit_ks(); break;
         case 16: setka.topologicheskaya_sortirovka(); break;
+        case 17: setka.sohranit_set(); break;
+        case 18: setka.zagruzit_set(); break;
         case 0:
             cout << "Выход.\n";
             zapisat_v_zhurnal("Завершение программы");

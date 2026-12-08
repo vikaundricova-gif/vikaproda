@@ -2,6 +2,7 @@
 #define GAZOTRANSPORTNAYA_SET_HPP
 
 #include <vector>
+#include <string>
 
 struct Svyaz {
     int ks_vhod;
@@ -18,6 +19,8 @@ private:
 public:
     void soedinit_ks();
     void topologicheskaya_sortirovka() const;
+    void sohranit_set() const;
+    void zagruzit_set();
 };
 
 #endif
