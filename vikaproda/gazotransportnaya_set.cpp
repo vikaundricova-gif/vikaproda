@@ -115,6 +115,51 @@ void GazotransportnayaSet::soedinit_ks() {
         " и соединены КС " + to_string(vhod) + " и " + to_string(vyhod));
 }
 
+void GazotransportnayaSet::otsoedinit_trubu() {
+    if (svyazi.empty()) {
+        cout << "В сети нет подключённых труб.\\n";
+        return;
+    }
+
+    cout << "Введите ID трубы, которую нужно отключить от КС: ";
+    int nomer_truby = vvod_chisla<int>(1, 1000000000);
+
+    auto naydennaya_svyaz = find_if(svyazi.begin(), svyazi.end(),
+        [nomer_truby](const Svyaz& svyaz) {
+            return svyaz.nomer_truby == nomer_truby;
+        });
+
+    if (naydennaya_svyaz == svyazi.end()) {
+        cout << "Эта труба не подключена к КС.\\n";
+        return;
+    }
+
+    cout << "Труба ID " << nomer_truby << " соединяет КС "
+         << naydennaya_svyaz->ks_vhod << " и "
+         << naydennaya_svyaz->ks_vyhod << ".\\n";
+    cout << "Вы действительно хотите отключить эту трубу?\\n"
+         << "1. Да, отключить\\n"
+         << "0. Нет, отменить\\n"
+         << "Ваш выбор: ";
+
+    int podtverzhdenie = vvod_chisla<int>(0, 1);
+    if (podtverzhdenie == 0) {
+        cout << "Отключение трубы отменено.\\n";
+        zapisat_v_zhurnal("Отключение трубы ID " + to_string(nomer_truby) + " отменено");
+        return;
+    }
+
+    svyazi.erase(remove_if(svyazi.begin(), svyazi.end(),
+        [nomer_truby](const Svyaz& svyaz) {
+            return svyaz.nomer_truby == nomer_truby;
+        }), svyazi.end());
+
+    cout << "Труба ID " << nomer_truby
+         << " отсоединена от КС. Сама труба сохранена в списке труб.\\n";
+    zapisat_v_zhurnal("Труба ID " + to_string(nomer_truby) +
+        " отсоединена от КС; объект трубы сохранён");
+}
+
 void GazotransportnayaSet::topologicheskaya_sortirovka() const {
     if (KS::spisok_ks.empty()) {
         cout << "Нет КС для сортировки.\n";
