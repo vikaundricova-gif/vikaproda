@@ -18,6 +18,7 @@ private:
 
 public:
     void soedinit_ks();
+    void otsoedinit_trubu();
     void topologicheskaya_sortirovka() const;
     void sohranit_set() const;
     void zagruzit_set();
