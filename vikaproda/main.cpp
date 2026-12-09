@@ -154,6 +154,7 @@ void menyu() {
          << "16. Топологическая сортировка сети\n"
          << "17. Сохранить сеть\n"
          << "18. Загрузить сеть\n"
+         << "19. Отключить трубу от КС\n"
          << "0. Выход\n"
          << "Выберите пункт: ";
 }
@@ -162,7 +163,7 @@ void menyu() {
 void vypolnit_menyu(bool rezhim_povtora, GazotransportnayaSet& setka) {
     while (true) {
         menyu();
-        int vybor = vvod_chisla<int>(0, 18);
+        int vybor = vvod_chisla<int>(0, 19);
 
         switch (vybor) {
         case 1: Truba::dobavit(); break;
@@ -183,6 +184,7 @@ void vypolnit_menyu(bool rezhim_povtora, GazotransportnayaSet& setka) {
         case 16: setka.topologicheskaya_sortirovka(); break;
         case 17: setka.sohranit_set(); break;
         case 18: setka.zagruzit_set(); break;
+        case 19: setka.otsoedinit_trubu(); break;
         case 0:
             cout << "Выход.\n";
             zapisat_v_zhurnal("Завершение программы");
