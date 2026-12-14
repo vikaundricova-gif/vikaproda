@@ -3,6 +3,12 @@
 #include "ks.hpp"
 #include "utils.hpp"
 #include "zhurnal.hpp"
+#include "Graph.h"
+#include "Participants.h"
+
+#include <cmath>
+#include <limits>
+#include <functional>
 
 #include <iostream>
 #include <fstream>
@@ -217,6 +223,176 @@ void GazotransportnayaSet::topologicheskaya_sortirovka() const {
     zapisat_v_zhurnal("Выполнена топологическая сортировка газотранспортной сети");
 }
 
+
+
+
+void GazotransportnayaSet::maksimalnyy_potok() const {
+    if (KS::spisok_ks.size() < 2) {
+        cout << "Для расчета максимального потока необходимо минимум две КС.\n";
+        return;
+    }
+
+    cout << "Введите ID КС-источника: ";
+    int istochnik = vvod_chisla<int>(1, 1000000000);
+    cout << "Введите ID КС-стока: ";
+    int stok = vvod_chisla<int>(1, 1000000000);
+
+    if (KS::spisok_ks.find(istochnik) == KS::spisok_ks.end() ||
+        KS::spisok_ks.find(stok) == KS::spisok_ks.end()) {
+        cout << "Указанная КС не найдена.\n";
+        return;
+    }
+    if (istochnik == stok) {
+        cout << "Источник и сток должны быть разными КС.\n";
+        return;
+    }
+
+    unordered_map<int, int> indeks;
+    int n = 0;
+    for (const auto& [id, stanciya] : KS::spisok_ks) {
+        indeks[id] = n++;
+    }
+
+    Graph graph;
+    graph.n = n;
+    for (const auto& svyaz : svyazi) {
+        auto it_truby = Truba::spisok_trub.find(svyaz.nomer_truby);
+        if (it_truby == Truba::spisok_trub.end() ||
+            indeks.find(svyaz.ks_vhod) == indeks.end() ||
+            indeks.find(svyaz.ks_vyhod) == indeks.end()) {
+            continue;
+        }
+
+        const Truba& truba = it_truby->second;
+        long long propusknaya_sposobnost = 0;
+        if (!truba.v_remonte && truba.dlina > 0 && truba.diametr > 0) {
+            const double diametr_m = truba.diametr / 1000.0;
+            const double dlina_m = truba.dlina * 1000.0;
+            const double znachenie =
+                sqrt(pow(diametr_m, 5) / dlina_m) * 1000.0;
+            propusknaya_sposobnost = static_cast<long long>(znachenie);
+        }
+
+        graph.edges.push_back({
+            indeks.at(svyaz.ks_vhod),
+            indeks.at(svyaz.ks_vyhod),
+            propusknaya_sposobnost
+        });
+    }
+
+    const int source = indeks.at(istochnik);
+    const int sink = indeks.at(stok);
+    const long long flow1 = participant_1(graph, source, sink);
+    const long long flow2 = participant_2(graph, source, sink);
+
+    cout << "Максимальный поток (алгоритм participant_1): "
+         << flow1 / 1000.0 << '\n';
+    cout << "Максимальный поток (алгоритм participant_2): "
+         << flow2 / 1000.0 << '\n';
+
+    if (flow1 != flow2) {
+        cout << "ВНИМАНИЕ: алгоритмы вернули разные результаты.\n";
+        zapisat_v_zhurnal("Расхождение алгоритмов расчета максимального потока");
+    } else {
+        cout << "Результаты двух алгоритмов совпадают.\n";
+        zapisat_v_zhurnal("Рассчитан максимальный поток; результаты алгоритмов совпадают");
+    }
+}
+
+void GazotransportnayaSet::krat_chayshiy_put() const {
+    if (KS::spisok_ks.size() < 2) {
+        cout << "Для поиска пути необходимо минимум две КС.\n";
+        return;
+    }
+
+    cout << "Введите ID начальной КС: ";
+    int nachalo = vvod_chisla<int>(1, 1000000000);
+    cout << "Введите ID конечной КС: ";
+    int konec = vvod_chisla<int>(1, 1000000000);
+
+    if (KS::spisok_ks.find(nachalo) == KS::spisok_ks.end() ||
+        KS::spisok_ks.find(konec) == KS::spisok_ks.end()) {
+        cout << "Указанная КС не найдена.\n";
+        return;
+    }
+
+    unordered_map<int, int> indeks;
+    vector<int> id_po_indeksu;
+    id_po_indeksu.reserve(KS::spisok_ks.size());
+    for (const auto& [id, stanciya] : KS::spisok_ks) {
+        indeks[id] = static_cast<int>(id_po_indeksu.size());
+        id_po_indeksu.push_back(id);
+    }
+
+    const int n = static_cast<int>(id_po_indeksu.size());
+    vector<vector<pair<int, double>>> graph(n);
+    for (const auto& svyaz : svyazi) {
+        auto it_truby = Truba::spisok_trub.find(svyaz.nomer_truby);
+        if (it_truby == Truba::spisok_trub.end() ||
+            indeks.find(svyaz.ks_vhod) == indeks.end() ||
+            indeks.find(svyaz.ks_vyhod) == indeks.end()) {
+            continue;
+        }
+
+        const Truba& truba = it_truby->second;
+        if (truba.v_remonte || truba.dlina <= 0) {
+            continue; // Вес такой трубы равен бесконечности.
+        }
+
+        graph[indeks.at(svyaz.ks_vhod)].push_back(
+            { indeks.at(svyaz.ks_vyhod), truba.dlina });
+    }
+
+    const int start = indeks.at(nachalo);
+    const int finish = indeks.at(konec);
+    const double INF = numeric_limits<double>::infinity();
+    vector<double> distance(n, INF);
+    vector<int> parent(n, -1);
+    using QueueItem = pair<double, int>;
+    priority_queue<QueueItem, vector<QueueItem>, greater<QueueItem>> queue;
+
+    distance[start] = 0.0;
+    queue.push({ 0.0, start });
+
+    while (!queue.empty()) {
+        const auto [current_distance, vertex] = queue.top();
+        queue.pop();
+
+        if (current_distance != distance[vertex]) continue;
+        if (vertex == finish) break;
+
+        for (const auto& [to, weight] : graph[vertex]) {
+            const double candidate = current_distance + weight;
+            if (candidate < distance[to]) {
+                distance[to] = candidate;
+                parent[to] = vertex;
+                queue.push({ candidate, to });
+            }
+        }
+    }
+
+    if (!isfinite(distance[finish])) {
+        cout << "Пути между этими КС нет.\n";
+        zapisat_v_zhurnal("Кратчайший путь не найден");
+        return;
+    }
+
+    vector<int> route;
+    for (int vertex = finish; vertex != -1; vertex = parent[vertex]) {
+        route.push_back(id_po_indeksu[vertex]);
+    }
+    reverse(route.begin(), route.end());
+
+    cout << "Кратчайший путь: " << distance[finish] << " км\n";
+    cout << "Маршрут КС: ";
+    for (size_t i = 0; i < route.size(); ++i) {
+        if (i) cout << " -> ";
+        cout << route[i];
+    }
+    cout << '\n';
+    zapisat_v_zhurnal("Найден кратчайший путь между КС " +
+        to_string(nachalo) + " и " + to_string(konec));
+}
 
 void GazotransportnayaSet::sohranit_set() const {
     string imya_fayla;
