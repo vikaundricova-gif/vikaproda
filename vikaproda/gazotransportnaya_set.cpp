@@ -6,6 +6,7 @@
 #include "Graph.h"
 #include "Participants.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <functional>
