@@ -85,7 +85,9 @@ void GazotransportnayaSet::soedinit_ks() {
         cout << "Введите только 500, 700, 1000 или 1400: ";
     }
 
-    for (auto& [nomer, truba] : Truba::spisok_trub) {
+    // Собираем все свободные трубы выбранного диаметра и показываем их длину.
+    vector<int> dostupnye_truby;
+    for (const auto& [nomer, truba] : Truba::spisok_trub) {
         bool zanyata = false;
         for (const auto& svyaz : svyazi) {
             if (svyaz.nomer_truby == nomer) {
@@ -94,20 +96,46 @@ void GazotransportnayaSet::soedinit_ks() {
             }
         }
 
-        if (!zanyata && truba.diametr == diametr) {
-            svyazi.push_back({ vhod, vyhod, nomer });
-            cout << "КС соединены трубой ID " << nomer << ".\n";
-            zapisat_v_zhurnal("КС " + to_string(vhod) + " и " +
-                to_string(vyhod) + " соединены трубой ID " + to_string(nomer));
-            return;
+        if (!zanyata && truba.diametr == diametr && !truba.v_remonte) {
+            dostupnye_truby.push_back(nomer);
         }
     }
 
+    if (!dostupnye_truby.empty()) {
+        sort(dostupnye_truby.begin(), dostupnye_truby.end());
+
+        cout << "\nСвободные трубы диаметром " << diametr << " мм:\n";
+        for (size_t i = 0; i < dostupnye_truby.size(); ++i) {
+            const Truba& truba = Truba::spisok_trub.at(dostupnye_truby[i]);
+            cout << i + 1 << ". ID " << dostupnye_truby[i]
+                 << " | " << truba.naimenovanie
+                 << " | длина: " << truba.dlina << " км\n";
+        }
+
+        cout << "Выберите номер трубы из списка (0 — создать новую): ";
+        int vybor = vvod_chisla<int>(0, static_cast<int>(dostupnye_truby.size()));
+
+        if (vybor > 0) {
+            int nomer = dostupnye_truby[vybor - 1];
+            const Truba& truba = Truba::spisok_trub.at(nomer);
+            svyazi.push_back({ vhod, vyhod, nomer });
+            cout << "КС " << vhod << " и " << vyhod
+                 << " соединены трубой ID " << nomer
+                 << ", длина " << truba.dlina << " км.\n";
+            zapisat_v_zhurnal("КС " + to_string(vhod) + " и " +
+                to_string(vyhod) + " соединены выбранной трубой ID " +
+                to_string(nomer));
+            return;
+        }
+    } else {
+        cout << "Свободных труб диаметром " << diametr
+             << " мм нет. Будет создана новая труба.\n";
+    }
+
     Truba novaya_truba;
-    cout << "Свободной трубы нужного диаметра нет. Создание новой трубы.\n";
     cout << "Введите название трубы: ";
     getline(cin >> ws, novaya_truba.naimenovanie);
-    cout << "Введите длину трубы (> 0 км): ";
+    cout << "Введите длину трубы в километрах (например, 0.5 для 500 метров): ";
     novaya_truba.dlina = vvod_chisla<double>(0.000001, 1e12);
     novaya_truba.diametr = diametr;
     novaya_truba.v_remonte = false;
@@ -117,7 +145,8 @@ void GazotransportnayaSet::soedinit_ks() {
     svyazi.push_back({ vhod, vyhod, nomer_truby });
 
     cout << "Создана и подключена новая труба ID " << nomer_truby
-         << " диаметром " << diametr << " мм.\n";
+         << " диаметром " << diametr << " мм, длина "
+         << novaya_truba.dlina << " км.\n";
     zapisat_v_zhurnal("Создана труба ID " + to_string(nomer_truby) +
         " и соединены КС " + to_string(vhod) + " и " + to_string(vyhod));
 }
