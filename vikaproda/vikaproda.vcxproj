@@ -148,12 +148,16 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="zhurnal.cpp" />
     <ClCompile Include="gazotransportnaya_set.cpp" />
+    <ClCompile Include="Algorithms\participant_1.cpp" />
+    <ClCompile Include="Algorithms\participant_2.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="truba.hpp" />
     <ClInclude Include="ks.hpp" />
     <ClInclude Include="zhurnal.hpp" />
     <ClInclude Include="gazotransportnaya_set.hpp" />
+    <ClInclude Include="Graph.h" />
+    <ClInclude Include="Participants.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
