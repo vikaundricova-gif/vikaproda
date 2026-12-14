@@ -86,7 +86,13 @@ ostream& operator<<(ostream& out, const Truba& t) {
 istream& operator>>(istream& in, Truba& t) {
     cout << "Введите название трубы: "; getline(in >> ws, t.naimenovanie);
     cout << "Введите длину (> 0): "; t.dlina = vvod_chisla<double>(0.000001, 1e12);
-    cout << "Введите диаметр (> 0): "; t.diametr = vvod_chisla<double>(0.000001, 1e12);
+    cout << "Введите диаметр трубы (500, 700, 1000 или 1400 мм): ";
+    while (true) {
+        t.diametr = vvod_chisla<double>(500, 1400);
+        if (t.diametr == 500 || t.diametr == 700 ||
+            t.diametr == 1000 || t.diametr == 1400) break;
+        cout << "Допустимые диаметры: 500, 700, 1000 или 1400 мм. Повторите ввод: ";
+    }
     cout << "В ремонте? (1 - да, 0 - нет): "; t.v_remonte = vvod_chisla<int>(0,1) == 1;
     return in;
 }
