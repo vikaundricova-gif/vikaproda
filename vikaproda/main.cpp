@@ -155,6 +155,8 @@ void menyu() {
          << "17. Сохранить сеть\n"
          << "18. Загрузить сеть\n"
          << "19. Отключить трубу от КС\n"
+         << "20. Расчет максимального потока\n"
+         << "21. Поиск кратчайшего пути между КС\n"
          << "0. Выход\n"
          << "Выберите пункт: ";
 }
@@ -163,7 +165,7 @@ void menyu() {
 void vypolnit_menyu(bool rezhim_povtora, GazotransportnayaSet& setka) {
     while (true) {
         menyu();
-        int vybor = vvod_chisla<int>(0, 19);
+        int vybor = vvod_chisla<int>(0, 21);
 
         switch (vybor) {
         case 1: Truba::dobavit(); break;
@@ -185,6 +187,8 @@ void vypolnit_menyu(bool rezhim_povtora, GazotransportnayaSet& setka) {
         case 17: setka.sohranit_set(); break;
         case 18: setka.zagruzit_set(); break;
         case 19: setka.otsoedinit_trubu(); break;
+        case 20: setka.maksimalnyy_potok(); break;
+        case 21: setka.krat_chayshiy_put(); break;
         case 0:
             cout << "Выход.\n";
             zapisat_v_zhurnal("Завершение программы");
