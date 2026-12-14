@@ -20,6 +20,8 @@ public:
     void soedinit_ks();
     void otsoedinit_trubu();
     void topologicheskaya_sortirovka() const;
+    void maksimalnyy_potok() const;
+    void krat_chayshiy_put() const;
     void sohranit_set() const;
     void zagruzit_set();
 };
