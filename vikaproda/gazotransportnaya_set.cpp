@@ -151,6 +151,46 @@ void GazotransportnayaSet::soedinit_ks() {
         " и соединены КС " + to_string(vhod) + " и " + to_string(vyhod));
 }
 
+void GazotransportnayaSet::udalit_ks() {
+    cout << "Введите ID КС: ";
+    int id = vvod_chisla<int>(1, 1000000000);
+
+    auto it_ks = KS::spisok_ks.find(id);
+    if (it_ks == KS::spisok_ks.end()) {
+        cout << "КС не найдена.\\n";
+        return;
+    }
+
+    unordered_set<int> podklyuchennye_truby;
+    for (const auto& svyaz : svyazi) {
+        if (svyaz.ks_vhod == id || svyaz.ks_vyhod == id) {
+            podklyuchennye_truby.insert(svyaz.nomer_truby);
+        }
+    }
+
+    if (!podklyuchennye_truby.empty()) {
+        cout << "К КС подключено труб: " << podklyuchennye_truby.size()
+             << ". В трубах течёт газ.\\n"
+             << "Уверены ли вы, что хотите отключить КС? (1 - да, 0 - нет): ";
+
+        if (vvod_chisla<int>(0, 1) == 0) {
+            cout << "КС не удалена.\\n";
+            zapisat_v_zhurnal("Удаление КС ID " + to_string(id) + " отменено");
+            return;
+        }
+
+        svyazi.erase(remove_if(svyazi.begin(), svyazi.end(),
+            [id](const Svyaz& svyaz) {
+                return svyaz.ks_vhod == id || svyaz.ks_vyhod == id;
+            }), svyazi.end());
+    }
+
+    KS::spisok_ks.erase(it_ks);
+    cout << "КС удалена.\\n";
+    zapisat_v_zhurnal("Удалена КС ID " + to_string(id) +
+        "; отключено труб: " + to_string(podklyuchennye_truby.size()));
+}
+
 void GazotransportnayaSet::otsoedinit_trubu() {
     if (svyazi.empty()) {
         cout << "В сети нет подключённых труб.\n";
