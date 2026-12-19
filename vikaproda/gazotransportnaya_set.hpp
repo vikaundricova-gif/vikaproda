@@ -18,6 +18,7 @@ private:
 
 public:
     void soedinit_ks();
+    void udalit_ks();
     void otsoedinit_trubu();
     void topologicheskaya_sortirovka() const;
     void maksimalnyy_potok() const;
