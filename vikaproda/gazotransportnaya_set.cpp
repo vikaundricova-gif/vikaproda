@@ -157,7 +157,7 @@ void GazotransportnayaSet::udalit_ks() {
 
     auto it_ks = KS::spisok_ks.find(id);
     if (it_ks == KS::spisok_ks.end()) {
-        cout << "КС не найдена.\\n";
+        cout << "КС не найдена.\n";
         return;
     }
 
@@ -170,11 +170,11 @@ void GazotransportnayaSet::udalit_ks() {
 
     if (!podklyuchennye_truby.empty()) {
         cout << "К КС подключено труб: " << podklyuchennye_truby.size()
-             << ". В трубах течёт газ.\\n"
+             << ". В трубах течёт газ.\n"
              << "Уверены ли вы, что хотите отключить КС? (1 - да, 0 - нет): ";
 
         if (vvod_chisla<int>(0, 1) == 0) {
-            cout << "КС не удалена.\\n";
+            cout << "КС не удалена.\n";
             zapisat_v_zhurnal("Удаление КС ID " + to_string(id) + " отменено");
             return;
         }
@@ -186,7 +186,7 @@ void GazotransportnayaSet::udalit_ks() {
     }
 
     KS::spisok_ks.erase(it_ks);
-    cout << "КС удалена.\\n";
+    cout << "КС удалена.\n";
     zapisat_v_zhurnal("Удалена КС ID " + to_string(id) +
         "; отключено труб: " + to_string(podklyuchennye_truby.size()));
 }
