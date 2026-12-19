@@ -177,7 +177,7 @@ void vypolnit_menyu(bool rezhim_povtora, GazotransportnayaSet& setka) {
         case 7: KS::poisk(); break;
         case 8: Truba::paketnoe_redaktirovanie(); break;
         case 9: Truba::udalit(); break;
-        case 10: KS::udalit(); break;
+        case 10: setka.udalit_ks(); break;
         case 11: Truba::sohranit_dannyye(); break;
         case 12: Truba::zagruzit_dannyye(); break;
         case 13: KS::sohranit_dannyye(); break;
