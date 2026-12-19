@@ -151,6 +151,79 @@ void GazotransportnayaSet::soedinit_ks() {
         " и соединены КС " + to_string(vhod) + " и " + to_string(vyhod));
 }
 
+void GazotransportnayaSet::udalit_ks() {
+    if (KS::spisok_ks.empty()) {
+        cout << "КС пока нет.\\n";
+        return;
+    }
+
+    cout << "Введите ID КС, которую нужно удалить: ";
+    int id = vvod_chisla<int>(1, 1000000000);
+    auto it_ks = KS::spisok_ks.find(id);
+    if (it_ks == KS::spisok_ks.end()) {
+        cout << "КС не найдена.\\n";
+        return;
+    }
+
+    vector<Svyaz> svyazi_ks;
+    for (const auto& svyaz : svyazi) {
+        if (svyaz.ks_vhod == id || svyaz.ks_vyhod == id) {
+            svyazi_ks.push_back(svyaz);
+        }
+    }
+
+    bool est_tekushchiy_potok = false;
+    cout << "\\nПроверка движения газа через КС ID " << id << ":\\n";
+    for (const auto& svyaz : svyazi_ks) {
+        auto it_truby = Truba::spisok_trub.find(svyaz.nomer_truby);
+        if (it_truby == Truba::spisok_trub.end()) {
+            continue;
+        }
+
+        const Truba& truba = it_truby->second;
+        if (!truba.v_remonte) {
+            if (!est_tekushchiy_potok) {
+                cout << "ВНИМАНИЕ: по модели сети через эту КС проходит газ "
+                     << "по следующим действующим связям:\\n";
+            }
+            est_tekushchiy_potok = true;
+            cout << "  Труба ID " << svyaz.nomer_truby
+                 << " (КС " << svyaz.ks_vhod << " -> КС " << svyaz.ks_vyhod
+                 << "), труба работает.\\n";
+        } else {
+            cout << "  Труба ID " << svyaz.nomer_truby
+                 << " (КС " << svyaz.ks_vhod << " -> КС " << svyaz.ks_vyhod
+                 << ") находится в ремонте; движение газа по ней не учитывается.\\n";
+        }
+    }
+
+    if (!est_tekushchiy_potok) {
+        cout << "Действующих потоков газа через КС не обнаружено.\\n";
+    }
+
+    cout << "\\nУдаление КС также удалит все связи с ней. Продолжить?\\n"
+         << "1. Да, удалить\\n"
+         << "0. Нет, отменить\\n"
+         << "Ваш выбор: ";
+    if (vvod_chisla<int>(0, 1) == 0) {
+        cout << "Удаление КС отменено.\\n";
+        zapisat_v_zhurnal("Удаление КС ID " + to_string(id) + " отменено");
+        return;
+    }
+
+    const size_t udaleno_svyazey = svyazi_ks.size();
+    svyazi.erase(remove_if(svyazi.begin(), svyazi.end(),
+        [id](const Svyaz& svyaz) {
+            return svyaz.ks_vhod == id || svyaz.ks_vyhod == id;
+        }), svyazi.end());
+    KS::spisok_ks.erase(it_ks);
+
+    cout << "КС ID " << id << " удалена. Удалено связанных соединений: "
+         << udaleno_svyazey << ".\\n";
+    zapisat_v_zhurnal("Удалена КС ID " + to_string(id) +
+        "; удалено связей: " + to_string(udaleno_svyazey));
+}
+
 void GazotransportnayaSet::otsoedinit_trubu() {
     if (svyazi.empty()) {
         cout << "В сети нет подключённых труб.\n";
