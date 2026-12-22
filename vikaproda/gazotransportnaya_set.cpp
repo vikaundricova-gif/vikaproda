@@ -312,21 +312,11 @@ void GazotransportnayaSet::maksimalnyy_potok() const {
 
     const int source = indeks.at(istochnik);
     const int sink = indeks.at(stok);
-    const long long flow1 = participant_1(graph, source, sink);
-    const long long flow2 = participant_2(graph, source, sink);
+    const long long max_flow = participant_5(graph, source, sink);
 
-    cout << "Максимальный поток (алгоритм participant_1): "
-         << flow1 / 1000.0 << '\n';
-    cout << "Максимальный поток (алгоритм participant_2): "
-         << flow2 / 1000.0 << '\n';
-
-    if (flow1 != flow2) {
-        cout << "ВНИМАНИЕ: алгоритмы вернули разные результаты.\n";
-        zapisat_v_zhurnal("Расхождение алгоритмов расчета максимального потока");
-    } else {
-        cout << "Результаты двух алгоритмов совпадают.\n";
-        zapisat_v_zhurnal("Рассчитан максимальный поток; результаты алгоритмов совпадают");
-    }
+    cout << "Максимальный поток (алгоритм Диница): "
+         << max_flow / 1000.0 << '\n';
+    zapisat_v_zhurnal("Рассчитан максимальный поток алгоритмом Диница");
 }
 
 void GazotransportnayaSet::krat_chayshiy_put() const {
