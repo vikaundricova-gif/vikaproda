@@ -150,6 +150,7 @@
     <ClCompile Include="gazotransportnaya_set.cpp" />
     <ClCompile Include="Algorithms\participant_1.cpp" />
     <ClCompile Include="Algorithms\participant_2.cpp" />
+    <ClCompile Include="Algorithms\participant_5.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="truba.hpp" />
