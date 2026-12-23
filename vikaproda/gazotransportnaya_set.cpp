@@ -5,6 +5,7 @@
 #include "zhurnal.hpp"
 #include "Graph.h"
 #include "Participants.h"
+#include "Algorithms/dijkstra.h"
 
 #include <algorithm>
 #include <cmath>
@@ -345,7 +346,7 @@ void GazotransportnayaSet::krat_chayshiy_put() const {
     }
 
     const int n = static_cast<int>(id_po_indeksu.size());
-    vector<vector<pair<int, double>>> graph(n);
+    vector<tuple<int, int, double>> edges;
     for (const auto& svyaz : svyazi) {
         auto it_truby = Truba::spisok_trub.find(svyaz.nomer_truby);
         if (it_truby == Truba::spisok_trub.end() ||
@@ -356,40 +357,21 @@ void GazotransportnayaSet::krat_chayshiy_put() const {
 
         const Truba& truba = it_truby->second;
         if (truba.v_remonte || truba.dlina <= 0) {
-            continue; // Вес такой трубы равен бесконечности.
+            continue;
         }
 
-        graph[indeks.at(svyaz.ks_vhod)].push_back(
-            { indeks.at(svyaz.ks_vyhod), truba.dlina });
+        edges.push_back({
+            indeks.at(svyaz.ks_vhod),
+            indeks.at(svyaz.ks_vyhod),
+            truba.dlina
+        });
     }
 
     const int start = indeks.at(nachalo);
     const int finish = indeks.at(konec);
-    const double INF = numeric_limits<double>::infinity();
-    vector<double> distance(n, INF);
-    vector<int> parent(n, -1);
-    using QueueItem = pair<double, int>;
-    priority_queue<QueueItem, vector<QueueItem>, greater<QueueItem>> queue;
-
-    distance[start] = 0.0;
-    queue.push({ 0.0, start });
-
-    while (!queue.empty()) {
-        const auto [current_distance, vertex] = queue.top();
-        queue.pop();
-
-        if (current_distance != distance[vertex]) continue;
-        if (vertex == finish) break;
-
-        for (const auto& [to, weight] : graph[vertex]) {
-            const double candidate = current_distance + weight;
-            if (candidate < distance[to]) {
-                distance[to] = candidate;
-                parent[to] = vertex;
-                queue.push({ candidate, to });
-            }
-        }
-    }
+    vector<int> parent;
+    const vector<double> distance = dijkstra::shortestPaths(
+        n, edges, start, parent);
 
     if (!isfinite(distance[finish])) {
         cout << "Пути между этими КС нет.\n";
