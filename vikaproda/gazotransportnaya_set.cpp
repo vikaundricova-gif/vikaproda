@@ -385,7 +385,7 @@ void GazotransportnayaSet::krat_chayshiy_put() const {
     }
     reverse(route.begin(), route.end());
 
-    cout << "Кратчайший путь: " << distance[finish] << " км\n";
+    cout << "Кратчайший путь: " << distance[finish] / 1000.0 << " км\n";
     cout << "Маршрут КС: ";
     for (size_t i = 0; i < route.size(); ++i) {
         if (i) cout << " -> ";
