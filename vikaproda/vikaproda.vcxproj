@@ -148,9 +148,8 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="zhurnal.cpp" />
     <ClCompile Include="gazotransportnaya_set.cpp" />
-    <ClCompile Include="Algorithms\participant_1.cpp" />
-    <ClCompile Include="Algorithms\participant_2.cpp" />
     <ClCompile Include="Algorithms\participant_5.cpp" />
+    <ClCompile Include="Algorithms\dijkstra.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="truba.hpp" />
@@ -159,6 +158,7 @@
     <ClInclude Include="gazotransportnaya_set.hpp" />
     <ClInclude Include="Graph.h" />
     <ClInclude Include="Participants.h" />
+    <ClInclude Include="Algorithms\dijkstra.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
