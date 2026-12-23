@@ -28,6 +28,9 @@
     <ClCompile Include="gazotransportnaya_set.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="Algorithms\dijkstra.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
     <ClCompile Include="Algorithms\participant_5.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
