@@ -346,7 +346,7 @@ void GazotransportnayaSet::krat_chayshiy_put() const {
     }
 
     const int n = static_cast<int>(id_po_indeksu.size());
-    vector<tuple<int, int, double>> edges;
+    vector<tuple<int, int, int>> edges;
     for (const auto& svyaz : svyazi) {
         auto it_truby = Truba::spisok_trub.find(svyaz.nomer_truby);
         if (it_truby == Truba::spisok_trub.end() ||
@@ -363,14 +363,14 @@ void GazotransportnayaSet::krat_chayshiy_put() const {
         edges.push_back({
             indeks.at(svyaz.ks_vhod),
             indeks.at(svyaz.ks_vyhod),
-            truba.dlina
+            static_cast<int>(llround(truba.dlina * 1000.0))
         });
     }
 
     const int start = indeks.at(nachalo);
     const int finish = indeks.at(konec);
     vector<int> parent;
-    const vector<double> distance = dijkstra::shortestPaths(
+    const vector<long long> distance = dijkstra::shortestPaths(
         n, edges, start, parent);
 
     if (!isfinite(distance[finish])) {
