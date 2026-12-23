@@ -373,7 +373,7 @@ void GazotransportnayaSet::krat_chayshiy_put() const {
     const vector<long long> distance = dijkstra::shortestPaths(
         n, edges, start, parent);
 
-    if (!isfinite(distance[finish])) {
+    if (distance[finish] == INF) {
         cout << "Пути между этими КС нет.\n";
         zapisat_v_zhurnal("Кратчайший путь не найден");
         return;
