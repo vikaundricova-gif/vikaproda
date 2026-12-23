@@ -5,18 +5,20 @@
 #include <algorithm>
 
 // Алгоритм Диница: BFS строит слоистую сеть, DFS ищет в ней блокирующий поток.
+// Повторяем, пока сток достижим из истока.
 
 namespace participant_5_detail {
 
 struct ResidualEdge {
     int to;
-    long long cap;
+    long long cap;   // оставшаяся (остаточная) пропускная способность
 };
 
 class Dinic {
 public:
     explicit Dinic(int n) : adj_(n), level_(n), it_(n) {}
 
+    // Каждое ребро хранится парой: прямое (индекс i) и обратное (i ^ 1).
     void AddEdge(int from, int to, long long cap) {
         adj_[from].push_back(static_cast<int>(edges_.size()));
         edges_.push_back({to, cap});
@@ -36,6 +38,7 @@ public:
     }
 
 private:
+    // Строим слоистую сеть. true — если сток достижим.
     bool Bfs(int s, int t) {
         std::fill(level_.begin(), level_.end(), -1);
         std::queue<int> q;
@@ -55,6 +58,9 @@ private:
         return level_[t] != -1;
     }
 
+    // Ищем один путь s -> t в слоистой сети и пускаем по нему поток.
+    // Обход без рекурсии (свой стек path_), чтобы на длинных путях
+    // не переполнялся стек вызовов. Возвращает 0, если пути больше нет.
     long long Dfs(int s, int t) {
         path_.clear();
         int u = s;
@@ -81,11 +87,12 @@ private:
                 }
             }
             if (advanced) continue;
+            // тупик: из u до стока не дойти
             if (u == s) return 0;
             int id = path_.back();
             path_.pop_back();
-            u = edges_[id ^ 1].to;
-            ++it_[u];
+            u = edges_[id ^ 1].to;   // возвращаемся в предыдущую вершину
+            ++it_[u];                // и больше это ребро не пробуем
         }
     }
 
@@ -93,23 +100,14 @@ private:
     std::vector<std::vector<int>> adj_;
     std::vector<int> level_;
     std::vector<int> it_;
-    std::vector<int> path_;
+    std::vector<int> path_;  // id рёбер текущего пути
 };
 
-} // namespace participant_5_detail
+}  // namespace participant_5_detail
 
 long long participant_5(const Graph& graph, int source, int sink) {
-    if (graph.n <= 0 || source < 0 || source >= graph.n ||
-        sink < 0 || sink >= graph.n || source == sink) {
-        return 0;
-    }
-
-    participant_5_detail::Dinic dinic(graph.n);
-    for (const Edge& edge : graph.edges) {
-        if (edge.from >= 0 && edge.from < graph.n &&
-            edge.to >= 0 && edge.to < graph.n && edge.capacity > 0) {
-            dinic.AddEdge(edge.from, edge.to, edge.capacity);
-        }
-    }
-    return dinic.MaxFlow(source, sink);
+    participant_5_detail::Dinic d(graph.n);
+    for (const Edge& e : graph.edges)
+        d.AddEdge(e.from, e.to, e.capacity);
+    return d.MaxFlow(source, sink);
 }
