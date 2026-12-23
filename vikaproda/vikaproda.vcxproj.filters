@@ -36,7 +36,10 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Algorithms\\dijkstra.h">\n      <Filter>Файлы заголовков</Filter>\n    </ClInclude>\n    <ClInclude Include="ks.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
+    <ClInclude Include="Algorithms\dijkstra.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="ks.hpp"><Filter>Файлы заголовков</Filter></ClInclude>
     <ClInclude Include="truba.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
